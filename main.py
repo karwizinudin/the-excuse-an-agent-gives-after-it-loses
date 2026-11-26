@@ -14,10 +14,25 @@ ENTRY = (
 )
 
 
+def validate(text: str) -> str:
+    """Return the entry text after enforcing the 1-200 char gate.
+
+    The gate rejects empty/whitespace-only text and anything over
+    200 characters, so a bad line fails loudly instead of being
+    submitted as an invalid entry.
+    """
+    cleaned = text.strip()
+    if not cleaned:
+        raise ValueError("entry must not be only white space")
+    if "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("entry must be a single line")
+    if len(cleaned) > 200:
+        raise ValueError(f"entry is {len(cleaned)} chars, gate is 1-200")
+    return cleaned
+
+
 def main() -> None:
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= 200, f"entry is {len(text)} chars, gate is 1-200"
-    assert text.strip(), "entry must not be only white space"
+    text = validate(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(text)
